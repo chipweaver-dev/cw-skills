@@ -107,7 +107,7 @@ toolbox/
     "version": "v0.2",
     "built": "2026-10-17",
     "source": "pre-production/v0.2/pre-production.md",
-    "source_note": "beat times and narration text transcribed from the script",
+    "source_note": "beat times from the P1-B budget table; narration text from the C2-frozen script",
     "canvas": [1080, 1920],
     "fps": 30,
     "safe_x": 120,
@@ -148,6 +148,7 @@ toolbox/
 字段规则：
 
 - `authored` 是审稿秒数，不是播出秒数；`budget` 与 `authored` 的段和可以不一致，最终由 TTS 决定。
+- `budget` 与 `authored` 来自 P1-B 的拍预算表（C2 后计算），不来自 Script 表；C2 后改旁白必须回到 C2 重新定稿并重算预算，不直接改 `timeline_source.json`。
 - `vo` 是 canonical 原文；读音层不写在这里。
 - `crumb_nodes` 是**精炼关键词**（`flit`、`router`、`路由`），不是章节标题；单独建表维护（如 `toolbox/crumbs.json`：段 ID → 短词），不从章节卡标题批量填。
 - `crumb` 是 `crumb_nodes` 的 **0-based 下标**，一节一项；`crumb_all: true` 表示整条点亮。生成端校验 `0 <= crumb < len(crumb_nodes)`。
@@ -612,7 +613,7 @@ README 与发布清单都从它取，不要各写一套（写两套就会漂移�
 
 | 字段 | 内容 | 来源 |
 |---|---|---|
-| `title` | 主标题，含一个能复述的钩子 | brief / 片名卡 |
+| `title` | 主标题，含一个可复述的核心命题 | brief / 片名卡 |
 | `title_alternatives` | 1–2 个备选，按平台调性替换 | 编辑 |
 | `short_description` | 约 100 字，含 5 个 `#` 话题 | 正文摘要 + `hashtags` |
 | `long_description` | 平台正文，含事实口径说明 | 脚本 + 事实表 |

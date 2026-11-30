@@ -115,10 +115,11 @@ def main():
         print("  %s" % target.relative_to(root))
     print("")
     print("next:")
-    print("  1. fill pre-production/%s/pre-production.md" % args.version)
+    print("  1. P1-A content: fill Segment Brief / Outline / Script in pre-production/%s/pre-production.md (no budget)" % args.version)
     print("  2. put sources in pre-production/resource/ and research/")
-    print("  3. build toolbox scripts and set %s/run.bat" % args.version)
-    print("  4. read references/pipeline.md for the narration/page contracts")
+    print("  3. C2 content lock, then P1-B: add time budget / storyboard / style guide / asset list")
+    print("  4. build toolbox scripts and set %s/run.bat" % args.version)
+    print("  5. read references/pipeline.md for the narration/page contracts")
     return 0
 
 

@@ -18,6 +18,8 @@ description: 端到端制作知识讲解类视频（默认竖屏 1080x1920，中
 5. **素材可交付**：真实图有 URL 与许可记录，示意图与图表为自绘，页面合成层为透明底；无 AI 伪造历史影像。
 6. **响度与音乐达标**：旁白 −16 LUFS、TP ≤ −1.5 dBTP；音乐在旁白下有 ducking，响度不压过旁白；无音乐必须取得用户明确同意。
 
+另有一条文案要求：旁白、字幕、章节标题、封面副标题、关键词卡说明、发布文案统一学术报告式表述，去口语化，用语简洁，逻辑清晰（§3.7、红线 14）。
+
 ## 2. 适用 / 不适用
 
 **适用**：
@@ -73,23 +75,31 @@ Vite/React 播放页 → 录屏 → 成片
 
 ### 3.5 门禁评审，不一次性跑完
 
-17 个制作步骤分三阶段，每阶段一个正式 Gate；对不可逆或返工昂贵的产物再加内部检查点（brief、script、storyboard、asset list、page clock、mix）。没有 `Approved` 不进入下一阶段。
+17 个制作步骤分三阶段，每阶段一个正式 Gate；P1 再分 **P1-A 内容稿**（Segment Brief / Outline / Script，不含时间预算）与 **P1-B 制作稿**（时间预算 / Storyboard / Style Guide / Asset List）两段，C2 内容定稿后才计算时间预算；对不可逆或返工昂贵的产物再加内部检查点（brief、内容稿、制作稿、page clock、mix）。没有 `Approved` 不进入下一阶段。
+
+### 3.6 封面是第一个章节
+
+每份 pre-production 的第一个章节固定是封面段（`## 章节 封面`），排在 S1 之前：2.0 s 左右只展示封面，必须写明封面的**风格**（底色/网格、主色、字体字号、描边、品牌层）与**内容**（主标题、一行副标题、主视觉、logo）；无旁白、无字幕、无关键词卡、无面包屑；只允许 ≤0.4 s 淡入，段末硬切 S1 章节卡。片内封面尽量复用平台封面版式。详见 `references/authoring.md` §3.0。
+
+### 3.7 文案学术化
+
+旁白、字幕、章节标题、封面主副标题、关键词卡说明、发布文案统一使用学术报告式表述：去口语化，不使用比喻、拟人、网络流行语、反问句或第二人称；一句一个论点，段内按“旧瓶颈 → 新机制 → 新代价”展开；章节标题用名词短语，禁止“一张图看懂”“一文读懂”“带你…”式标题党。数字由画面承载，旁白不逐项念规格。详见 `references/authoring.md` §1.0 与 `公共要求.md` §5。
 
 ## 4. 工作流总览
 
 | 阶段 | 步骤 | 正式门 | 主产物 | 详细规则 |
 |---|---|---|---|---|
 | P0 立项 | 确认 brief、建任务目录、核对素材 | — | `pre-production/<version>/`、`production/<version>/` | `references/workflow.md` §2 |
-| P1 前期 | 1 选题 → 2 大纲 → 3 脚本 → 4 分镜 → 5 视觉风格 → 6 素材清单 | **Gate 1** | `pre-production.md`、`research/`、`resource/` | `references/workflow.md` §3；`references/authoring.md` |
+| P1 前期 | **P1-A 内容稿**：1 选题 → 2 大纲 → 3 脚本 → **C2 内容定稿**；**P1-B 制作稿**：4 时间预算 + 分镜 → 5 视觉风格 → 6 素材清单 | **Gate 1** | `pre-production.md`、`research/`、`resource/` | `references/workflow.md` §3；`references/authoring.md` |
 | P2 制作 | 7 素材生成 → 8 配音 → 9 音乐音效 → 10 图形动画 | **Gate 2** | 透明素材包、整片旁白、`timeline.json`、页面 | `references/pipeline.md` |
 | P3 后期 | 11 粗剪 → 12 锁画 → 13 调色 → 14 混音 → 15 字幕 → 16 母版 → 17 平台版本 | **Gate 3** | 成片 MP4、封面、字幕、元数据 | `references/pipeline.md` §7 |
 | 交付 | 平台适配、发布清单、归档 | 发布前检查 | 交付包 | `references/checklists.md` §7 |
 
 **内部检查点**（建议全部保留，可按项目删减但要在 brief 说明）：
 
-- C1 brief 批准（总时长、受众、平台、画幅、预算表）
-- C2 script 批准（事实表核对完成、字数按实测语速反写）
-- C3 storyboard / asset list 批准（每个型号有合规配图，找不到就换条目）
+- C1 brief 批准（总时长、受众、平台、画幅；不要求逐段预算）
+- C2 内容稿定稿（Segment Brief / Outline / Script；事实表核对完成；**不计算时间预算**；定稿后脚本冻结）
+- C3 制作稿定稿（时间预算、storyboard、style guide、asset list；每个型号有合规配图）
 - C4 page clock 批准（`?t=` 定帧、段边界、字幕、章节卡）
 - C5 mix 批准（旁白、音乐、ducking、片尾）
 
@@ -99,7 +109,7 @@ Vite/React 播放页 → 录屏 → 成片
 0. 读项目 CLAUDE.md 与既有 brief，确认受众/平台/时长/画幅/风格/凭证来源。
 1. 新建任务骨架：
    python <skill>/scripts/new_task.py <task_root> --title "<标题>"
-2. 写 pre-production；数字逐条进 research 事实表并附来源。
+2. 先写 P1-A 内容稿（Segment Brief / Outline / Script），数字逐条进 research 事实表；C2 内容定稿后再写 P1-B 时间预算 / Storyboard / Style Guide / Asset List。
 3. 用 check_ascii.py 扫工程文件；用 check_film.py 扫时间轴与字幕。
 4. 建透明素材包（elements.json + layers/*.png）与预览 contact sheet。
 5. 整片一次 TTS → EBU R128 归一化 → 音频边界 → timeline.json + subtitles.json。
@@ -133,6 +143,7 @@ node scripts/cdp_capture.mjs --url http://127.0.0.1:5180/ --times 0,26.3,62.2 --
 11. **不交付未验证的响度**：旁白/终混必须实测 −16 LUFS、TP ≤ −1.5 dBTP；真峰超标先重跑 `--dynamic`。
 12. **不越过竖屏安全区**：顶部平台 UI、底部字幕/按钮区、右栏互动区都要留白；禁止横屏构图直接裁切。
 13. **版本号跨阶段对齐**：`pre-production` / `production` / `post-production` 用同一个成片版本号；后段允许没有 v0.1，但不许各阶段各编一套号。
+14. **文案不口语化**：旁白、字幕、章节标题、封面副标题统一学术报告式表述；禁止比喻、拟人、网络流行语、反问句、第二人称和“一张图看懂 / 一文读懂 / 带你…”式标题。
 
 ## 7. 参考索引
 
@@ -166,3 +177,5 @@ node scripts/cdp_capture.mjs --url http://127.0.0.1:5180/ --times 0,26.3,62.2 --
 | 1.0.1 | 2026-10-23 | 面包屑契约补全（精炼关键词 + 0-based 高亮，见 `pipeline.md` §4.1 / §6.5）；新增踩坑 2.12–2.13、4.11–4.12、5.11、6.6–6.7、7.14、8.6–8.7；新增 §5.7 画面返工不重录旁白；`workflow.md` 返工表补面包屑行；`check_ascii.py` 跳过 `.tmp`；`check_film.py` 校验 `crumb` 越界与"标题当关键词" |
 | 1.0.2 | 2026-10-23 | 发布元数据成为交付物：新增 `pipeline.md` §9.1（`post-production/publish/metadata.json` 字段与派生规则）、`check_publish.py`、模板 `assets/templates/publish_metadata.json`（`new_task.py` 同步生成）；`workflow.md` 步骤 17 与返工表补元数据行；`checklists.md` §7 拆出 5 项；新增踩坑 8.8 与分诊行 |
 | 1.0.3 | 2026-10-24 | 版本号跨阶段对齐：`pre-production` / `production` / `post-production` 共用一个成片版本号，后段允许缺 v0.1（`workflow.md` §1.2、§7 返工表；`pitfalls.md` 7.5；`checklists.md` §1；`new_task.py` 版本参数说明） |
+| 1.0.4 | 2026-10-25 | 封面段成为标准首章节：新增 `SKILL.md` §3.6、`authoring.md` §3.0（时长、风格、内容、动效、衔接、预算规则）、`workflow.md` §3 文档骨架与步骤 2/4、模板 `pre-production.md` 的 `## 章节 封面` 块与预算行、`checklists.md` Gate 1 两项检查（首个来源：DRAM Controller & PHY 任务 v0.2） |
+| 1.1.0 | 2026-11-30 | 文案学术化（§3.7、红线 14）；pre-production 拆为 **P1-A 内容稿**（Brief/Outline/Script，不含预算）→ **C2 内容定稿** → **P1-B 制作稿**（时间预算/分镜/视觉/素材）→ Gate 1；时间预算只在 C2 后计算一次（`workflow.md` §3、`authoring.md` §1/§3、`checklists.md` §2、模板 `pre-production.md`） |
