@@ -1,20 +1,13 @@
-# Review: {{TITLE}} - Gate 1
+# Review: {{TITLE}} - <Gate>
 
-- Artifact: `pre-production/{{VERSION}}/pre-production.md`
+> 本文件由**用户**填写。agent 只创建空白模板，不代填、不预勾 `Approved`。
+> agent 读取本文件后，把"收到哪些意见、怎么响应"记录到 `review_log.md`。
+
+- Gate: <C1 / C2 / C3 / C4 / C5 / C6 / G1 / G2 / G3>
+- Artifact: <路径或链接>
 - Version: {{VERSION}}
-- Reviewer:
+- Reviewer: <用户>
 - Date: {{DATE}}
-
-## Acceptance Criteria
-
-- [ ] Brief 八项齐全（受众/平台/时长预算/风格/单元模板/素材分级/TTS/音乐）
-- [ ] 逐段预算之和等于总时长
-- [ ] 因果链完整：旧瓶颈可量化 → 新机制 → 新代价
-- [ ] 每个数字有来源；查不到标 N/A
-- [ ] 钩子在前 3 秒
-- [ ] 每个具体型号有合规配图计划
-- [ ] 视觉规范可落地（色板/字体/卡片母版/安全区/字幕）
-- [ ] 素材清单覆盖全部拍；许可明确
 
 ## Status
 
@@ -29,5 +22,5 @@
 
 ## Next Action
 
-- Approved → 进入 Production
-- Revise → 修改 Artifact 后重新提交
+- Approved → 进入 <下一步>
+- Revise → 修改 <产物> 后重新提交该门

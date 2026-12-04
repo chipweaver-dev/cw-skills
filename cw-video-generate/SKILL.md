@@ -1,6 +1,6 @@
 ---
 name: cw-video-generate
-description: 端到端制作知识讲解类视频（默认竖屏 1080x1920，中文旁白 + 字幕 + 低存在感背景音乐）：从选题与资料核实、pre-production 文档、透明素材与机制示意图、整片 TTS、音频主导时间轴、Vite/React 播放页与录屏，到混音、终检和平台交付。当用户要求制作、继续、返工、拆解或评审一个知识视频/科普视频/技术讲解视频，或需要设计旁白、分镜、字幕、时间轴、动态信息图、播放页，或排查音画不同步、字幕漂移、响度/音乐、素材坐标与竖屏安全区问题时使用。也用于把已有视频项目沉淀成可复用流程。不用于纯 NLE 手动剪辑、无旁白的素材集锦、纯 3D 动画或真人出镜口播。
+description: 端到端制作知识讲解类视频（默认横屏 4K 3840x2160，中文旁白 + 字幕 + 低存在感背景音乐）：从选题与资料核实、pre-production 分门审批文档、透明素材与机制示意图、整片 TTS、音频主导时间轴、Vite/React 播放页与录屏，到混音、终检和平台交付。当用户要求制作、继续、返工、拆解或评审一个知识视频/科普视频/技术讲解视频，或需要设计旁白、分镜、字幕、时间轴、动态信息图、播放页，或排查音画不同步、字幕漂移、响度/音乐、素材坐标与画幅安全区问题时使用。也用于把已有视频项目沉淀成可复用流程。不用于纯 NLE 手动剪辑、无旁白的素材集锦、纯 3D 动画或真人出镜口播。
 ---
 
 # cw-video-generate：知识讲解视频生成
@@ -12,7 +12,7 @@ description: 端到端制作知识讲解类视频（默认竖屏 1080x1920，中
 六条硬指标（缺一不可）：
 
 1. **音画同源**：画面与字幕只读 `timeline.json`，不存在第二套时钟；任意 `?t=` 定帧与同秒音轨一致。
-2. **时长由声音决定**：拍长来自实际 TTS 渲染的 sentence frame 与静音间隙，不来自文稿估算；成片时长写入 `meta.duration`。
+2. **成片时长由声音决定**：C5 前用编稿时钟审画面；最终拍长来自实际 TTS 渲染的 sentence frame 与静音间隙，不来自文稿估算；成片时长写入 `meta.duration`。
 3. **字幕逐句对齐**：每条 cue 来自一个 TTS sentence frame，行级高亮，不越段、不伸进章节卡，数字与画面完全一致。
 4. **事实可溯源**：每个上屏数字都能在 research 事实表中找到来源；查不到就写 N/A 或删除，不用模型记忆填空。
 5. **素材可交付**：真实图有 URL 与许可记录，示意图与图表为自绘，页面合成层为透明底；无 AI 伪造历史影像。
@@ -36,11 +36,11 @@ description: 端到端制作知识讲解类视频（默认竖屏 1080x1920，中
 
 ## 3. 核心心智模型
 
-### 3.1 声音拥有时钟
+### 3.1 先定画面，再由声音拥有最终时钟
 
-先合成旁白，再让画面服从旁白。TTS 返回的 sentence frame 给出每句的起止时间；拍边界放在两句之间的静音里，而不是按文稿字数硬切。文稿阶段只给预算，不给最终秒数。
+流程分两段：先用**编稿时钟**出无配音网页版，让用户审画面、节奏、段边界与版式；C5 批准后再整片 TTS。TTS 返回的 sentence frame 给出每句起止时间，最终拍边界落在两句之间的静音里，而不是按文稿字数硬切。文稿阶段只给预算，不给最终秒数。
 
-这条规则的价值在于：改写一句旁白不会让后面所有镜头错位，因为时间轴是从新音频重新推导的，而不是手工平移。
+画面结构在 C5 冻结；配音只把编稿时钟替换成真实时钟，不再改已批准的构图。这条规则的价值在于：改写一句旁白不会让后面所有镜头错位，因为时间轴是从新音频重新推导的，而不是手工平移。
 
 ### 3.2 单一事实源，逐层收窄
 
@@ -48,10 +48,12 @@ description: 端到端制作知识讲解类视频（默认竖屏 1080x1920，中
 pre-production.md（意图、脚本、分镜、视觉规范）
         ↓ 只提取，不二次创作
 timeline_source.json（段/拍/旁白/关键词/舞台绑定）
-        ↓ 整片 TTS + 静音拼接 + 边界推导
+        ↓ make_timeline.py（编稿时钟，不配音）
+无配音网页版（C5 审批：画面/节奏/段边界/版式）
+        ↓ 批准后整片 TTS + 静音拼接 + 边界推导
 timeline.json（唯一播出时钟）+ subtitles.json
         ↓ 只读
-Vite/React 播放页 → 录屏 → 成片
+Vite/React 播放页 → 录音/混音 → 录屏 → 成片
 ```
 
 - 数字只从 research 事实表进入脚本；script / storyboard / 页面不得二次转述或"顺手改一个数"。
@@ -73,7 +75,12 @@ Vite/React 播放页 → 录屏 → 成片
 
 ### 3.5 门禁评审，不一次性跑完
 
-17 个制作步骤分三阶段，每阶段一个正式 Gate；对不可逆或返工昂贵的产物再加内部检查点（brief、script、storyboard、asset list、page clock、mix）。没有 `Approved` 不进入下一阶段。
+17 个制作步骤分三阶段，每阶段一个正式 Gate；阶段内再按 C1–C6 内部审批门逐段交付。
+
+- **默认逐门审批**：做完一个门就停，把产物与空白 `review.md` 交给用户；用户填写并明确批准后才进入下一门。
+- 只有用户在当前任务里明确说"自动审批"（auto-approve）时，才可以连续跨门执行；否则禁止一次性生成脚本、分镜、素材、页面与混音。
+- `review.md` 由用户填写修改意见，agent 不代填、不预勾 `Approved`；agent 只读取结果，并在 `review_log.md` 记录本次响应了用户的哪些意见。
+- 未获批准的检查点内容保持为空：C2（script）批准前，storyboard、style guide、asset list 只留占位。
 
 ## 4. 工作流总览
 
@@ -81,31 +88,35 @@ Vite/React 播放页 → 录屏 → 成片
 |---|---|---|---|---|
 | P0 立项 | 确认 brief、建任务目录、核对素材 | — | `pre-production/<version>/`、`production/<version>/` | `references/workflow.md` §2 |
 | P1 前期 | 1 选题 → 2 大纲 → 3 脚本 → 4 分镜 → 5 视觉风格 → 6 素材清单 | **Gate 1** | `pre-production.md`、`research/`、`resource/` | `references/workflow.md` §3；`references/authoring.md` |
-| P2 制作 | 7 素材生成 → 8 配音 → 9 音乐音效 → 10 图形动画 | **Gate 2** | 透明素材包、整片旁白、`timeline.json`、页面 | `references/pipeline.md` |
-| P3 后期 | 11 粗剪 → 12 锁画 → 13 调色 → 14 混音 → 15 字幕 → 16 母版 → 17 平台版本 | **Gate 3** | 成片 MP4、封面、字幕、元数据 | `references/pipeline.md` §7 |
+| P2 制作 | 7 素材生成 → 8 无配音网页版 | — | 透明素材包、静音网页版 | `references/pipeline.md` |
+| P3 后期 | 9 配音 → 10 音乐音效 → 11 混音 → 12 粗剪 → 13 锁画 → 14 调色 → 15 字幕 → 16 母版 → 17 平台版本 | **Gate 2 / Gate 3** | 整片旁白、`timeline.json`、终混、成片 MP4、封面、字幕、元数据 | `references/pipeline.md` §7 |
 | 交付 | 平台适配、发布清单、归档 | 发布前检查 | 交付包 | `references/checklists.md` §7 |
 
-**内部检查点**（建议全部保留，可按项目删减但要在 brief 说明）：
+**内部审批门**（默认全部保留；除用户明确说"自动审批"外，逐门停等用户批准）：
 
-- C1 brief 批准（总时长、受众、平台、画幅、预算表）
-- C2 script 批准（事实表核对完成、字数按实测语速反写）
-- C3 storyboard / asset list 批准（每个型号有合规配图，找不到就换条目）
-- C4 page clock 批准（`?t=` 定帧、段边界、字幕、章节卡）
-- C5 mix 批准（旁白、音乐、ducking、片尾）
+| 门 | 阶段 | 批准内容 | 停等点 |
+|---|---|---|---|
+| C1 | 前期 | brief & outline：总时长、受众、平台、画幅、预算表 | brief/outline 写完即停 |
+| C2 | 前期 | script：事实表核对完成、字数按实测语速反写 | script 写完即停；此前 storyboard / style guide / asset list 留空 |
+| C3 | 前期 | storyboard / asset list：每个型号有合规配图，找不到就换条目 | C3 产物写完即停 |
+| C4 | 制作 | sample style preview：一张代表拍静帧 + 10–20 s 短样片 | 样张通过后才批量做素材 |
+| C5 | 后期 | silent web cut：无配音网页版，审画面、段边界、章节卡、转场、版式 | 批准后才发起整片 TTS |
+| C6 | 后期 | voice + mix：旁白、真实时间轴、字幕同步、音乐、ducking、片尾 | 批准后才出母版 |
 
 ## 5. 快速开始
 
 ```text
-0. 读项目 CLAUDE.md 与既有 brief，确认受众/平台/时长/画幅/风格/凭证来源。
+0. 读项目 CLAUDE.md 与既有 brief，确认受众/平台/时长/画幅/风格/凭证来源；默认横屏 4K 3840x2160 / 30 fps，用户另指定才改。
 1. 新建任务骨架：
    python <skill>/scripts/new_task.py <task_root> --title "<标题>"
-2. 写 pre-production；数字逐条进 research 事实表并附来源。
-3. 用 check_ascii.py 扫工程文件；用 check_film.py 扫时间轴与字幕。
-4. 建透明素材包（elements.json + layers/*.png）与预览 contact sheet。
-5. 整片一次 TTS → EBU R128 归一化 → 音频边界 → timeline.json + subtitles.json。
-6. 起播放页（Vite/React/TS），用 ?t= 定帧评审；CDP 截图与量框。
-7. 合成/授权音乐 → ducking 混音 → 终混 −16 LUFS。
-8. 录屏 1080x1920/30 fps，出 MP4、封面、字幕；发布元数据（标题/简介/标签/章节）写进 `post-production/publish/metadata.json`；跑交付检查表。
+2. 按 C1 → C2 → C3 分轮写 pre-production，每轮停下等用户填写 review.md；默认禁止一次性写完。
+3. 写 pre-production；数字逐条进 research 事实表并附来源。
+4. 用 check_ascii.py 扫工程文件。
+5. 先出 C4 样张（一张静帧 + 10–20 s 短样片），批准后再批量建透明素材包（elements.json + layers/*.png）。
+6. 用编稿时钟起播放页，出**无配音网页版**；用 ?t= 定帧与 CDP 截图评审；C5 批准后才发起整片 TTS。
+7. 整片一次 TTS → EBU R128 归一化 → 音频边界 → timeline.json + subtitles.json；页面改读真实时间轴并核对同步。
+8. 合成/授权音乐 → ducking 混音 → 终混 −16 LUFS；C6 批准旁白/字幕/音乐/片尾。
+9. 用 check_film.py 校验时间轴与字幕；录屏 3840x2160/30 fps，出 MP4、封面、字幕；发布元数据（标题/简介/标签/章节）写进 `post-production/publish/metadata.json`；跑交付检查表。
 ```
 
 常用命令（在 skill 目录下执行；参数以实际项目为准）：
@@ -129,10 +140,12 @@ node scripts/cdp_capture.mjs --url http://127.0.0.1:5180/ --times 0,26.3,62.2 --
 7. **不把覆盖层烘焙进素材**：文字、面包屑、关键词、字幕、安全框由页面绘制；素材只交透明元素或底板。
 8. **不混淆预览与交付**：contact sheet、review still 只用于评审；交付素材必须是无覆盖层的透明 PNG / 底板。
 9. **工程文件纯 ASCII**：`.py/.bat/.sh/.ts/.tsx/.css` 等不得含中文或全角标点；中文只进 `.md` 和 JSON 数据。
-10. **不跳过评审**：每个 Gate 必须有 `review.md` + `review_log.md`；未 Approved 不进入下一阶段。
+10. **不跳过审批门**：用户未明确说"自动审批"时，C1–C6 必须逐门停等；`review.md` 由用户填写，agent 不代填、不预勾 `Approved`；agent 在 `review_log.md` 记录响应了哪些意见。未 Approved 不进入下一步。
 11. **不交付未验证的响度**：旁白/终混必须实测 −16 LUFS、TP ≤ −1.5 dBTP；真峰超标先重跑 `--dynamic`。
-12. **不越过竖屏安全区**：顶部平台 UI、底部字幕/按钮区、右栏互动区都要留白；禁止横屏构图直接裁切。
+12. **不越过画幅安全区**：默认横屏 4K 3840×2160（16:9）；顶部/底部平台 UI 与横向安全边距留白；竖屏时另避开右栏互动区；禁止横竖构图直接裁切。
 13. **版本号跨阶段对齐**：`pre-production` / `production` / `post-production` 用同一个成片版本号；后段允许没有 v0.1，但不许各阶段各编一套号。
+14. **不一次性生成**：C1–C6 未获用户批准（或未获"自动审批"授权）前，不批量生成后续阶段的脚本、分镜、素材、页面与混音。
+15. **C5 前不配音**：无配音网页版未批准前，不发起整片 TTS；先审画面与节奏，再配音。
 
 ## 7. 参考索引
 
@@ -166,3 +179,4 @@ node scripts/cdp_capture.mjs --url http://127.0.0.1:5180/ --times 0,26.3,62.2 --
 | 1.0.1 | 2026-10-23 | 面包屑契约补全（精炼关键词 + 0-based 高亮，见 `pipeline.md` §4.1 / §6.5）；新增踩坑 2.12–2.13、4.11–4.12、5.11、6.6–6.7、7.14、8.6–8.7；新增 §5.7 画面返工不重录旁白；`workflow.md` 返工表补面包屑行；`check_ascii.py` 跳过 `.tmp`；`check_film.py` 校验 `crumb` 越界与"标题当关键词" |
 | 1.0.2 | 2026-10-23 | 发布元数据成为交付物：新增 `pipeline.md` §9.1（`post-production/publish/metadata.json` 字段与派生规则）、`check_publish.py`、模板 `assets/templates/publish_metadata.json`（`new_task.py` 同步生成）；`workflow.md` 步骤 17 与返工表补元数据行；`checklists.md` §7 拆出 5 项；新增踩坑 8.8 与分诊行 |
 | 1.0.3 | 2026-10-24 | 版本号跨阶段对齐：`pre-production` / `production` / `post-production` 共用一个成片版本号，后段允许缺 v0.1（`workflow.md` §1.2、§7 返工表；`pitfalls.md` 7.5；`checklists.md` §1；`new_task.py` 版本参数说明） |
+| 1.1.0 | 2026-12-04 | 默认画幅改为横屏 4K 3840×2160 / 30 fps（`SKILL.md`、`workflow.md`、`authoring.md`、`pipeline.md`、`checklists.md`、`pitfalls.md`、模板、`cdp_capture.mjs` 同步）；C1–C6 审批门按时间顺序重排并默认逐门停等，仅用户明确说"自动审批"才连续执行；C2 前 storyboard/style guide/asset list 留空；C4 样张预览 → C5 无配音网页版审批（Gate 2）→ 配音/音乐/混音移入 P3 → C6 声画与混音审批；`review.md` 改为用户填写、`review_log.md` 为 agent 响应记录 |

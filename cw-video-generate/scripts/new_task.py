@@ -6,6 +6,13 @@ pre-production skeleton, review log, reading-text schema, timeline-source
 schema, and a run.bat placeholder. Asset scripts and the React page are
 built per task (see references/pipeline.md).
 
+Approval gates are strict: default is one gate at a time (C1-C6). Create a
+blank review.md for the user at each gate; never fill it in or check
+Approved yourself. review_log.md is the agent's record of how it responded.
+
+Default canvas is landscape 4K (3840x2160, 30 fps); change it only when the
+user asks for another aspect ratio.
+
 The version number belongs to the film, not to the phase: the same --version is
 used for pre-production and production directories. When a task is created
 after pre-production is already approved, pass that approved version (a later
@@ -30,6 +37,8 @@ TEMPLATES = HERE.parent / "assets" / "templates"
 FILES = (
     ("pre-production.md", "pre-production/{version}/pre-production.md"),
     ("review.md", "pre-production/{version}/review.md"),
+    ("review.md", "production/{version}/review.md"),
+    ("review.md", "post-production/review.md"),
     ("review_log.md", "pre-production/review_log.md"),
     ("timeline_source.json", "production/{version}/toolbox/timeline_source.json"),
     ("reading_text.json", "production/{version}/toolbox/reading_text.json"),
@@ -115,10 +124,12 @@ def main():
         print("  %s" % target.relative_to(root))
     print("")
     print("next:")
-    print("  1. fill pre-production/%s/pre-production.md" % args.version)
-    print("  2. put sources in pre-production/resource/ and research/")
-    print("  3. build toolbox scripts and set %s/run.bat" % args.version)
-    print("  4. read references/pipeline.md for the narration/page contracts")
+    print("  1. fill ONLY C1 (brief & outline) in pre-production/%s/pre-production.md" % args.version)
+    print("  2. create a blank review.md for the user; stop and wait for approval")
+    print("  3. after C1 approval: C2 script + research facts, then C3 storyboard/style/assets")
+    print("  4. C4 sample still -> C5 silent web cut (no TTS) -> voice-over -> C6 voice + mix")
+    print("  5. put sources in pre-production/resource/ and research/")
+    print("  6. read references/pipeline.md for the narration/page contracts")
     return 0
 
 

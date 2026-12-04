@@ -24,7 +24,7 @@
 | 图像 | Python 3.8+、Pillow、numpy、scipy、OpenCV（可选） | 裁切、抠图、合成、预览、音乐合成 |
 | 视频/音频 | FFmpeg 7.x + ffprobe | 解码、拼接、响度、编码、探针 |
 | TTS | 豆包 Speech 2.0 / 同类 HTTP 接口 | 整片旁白 + sentence frame |
-| 页面 | Node 20+、Vite 7、React 19、TypeScript 5.8 | 1080×1920 舞台、时钟、录屏 |
+| 页面 | Node 20+、Vite 7、React 19、TypeScript 5.8 | 3840×2160 横屏舞台（默认 4K）、时钟、录屏 |
 | 评审 | Chrome + CDP（9222） | 定帧截图、量框、资源检查 |
 | 输入 | PDF/图片/录屏/厂商资料 | research、素材、录屏 |
 
@@ -72,7 +72,7 @@ toolbox/
 | `make_laptop.py` | 生成/合成整机示意图或屏幕内容 | 屏幕内容与边框分层；蓝框坐标用原图像素 |
 | `b22_screen.py` | 特定屏幕/界面素材处理 | 同上的坐标与分层约定 |
 | `make_cutout.py` | 抠图/去背 | 输出透明 PNG；保留原始边缘；记录源 URL |
-| `compose_still.py` | 把素材合成为 1080×1920 静帧 | `--plate` 输出去掉面包屑/覆盖层的底板 |
+| `compose_still.py` | 把素材合成为目标画布静帧（默认 3840×2160） | `--plate` 输出去掉面包屑/覆盖层的底板 |
 | `compose_video.py` | 录屏裁切/叠加/编码 | 保留原始帧率；必要时重采样到 30 fps |
 
 ### 3.2 示意图与图层
@@ -89,12 +89,12 @@ toolbox/
 
 | 脚本 | 职责 | 关键点 |
 |---|---|---|
-| `make_timeline.py` | 从 `timeline_source.json` 生成**编稿时钟** | 只用于审稿，不是播出时钟 |
-| `make_film_narration.py` | 整片 TTS → 归一化 → 章节卡静音 → 拍边界 → `timeline.json` + `subtitles.json` | 播出时钟的唯一来源 |
+| `make_timeline.py` | 从 `timeline_source.json` 生成**编稿时钟** | 无配音网页版（C5）用；不是播出时钟 |
+| `make_film_narration.py` | 整片 TTS → 归一化 → 章节卡静音 → 拍边界 → `timeline.json` + `subtitles.json` | 播出时钟的唯一来源；C5 批准后才跑 |
 | `make_music_bed.py` | 按 `timeline.json` 合成音乐铺底 | 长度精确到采样；片尾终止和弦 |
 | `mix_film_music.py` | 音乐 EQ/ducking/终混/归一化 | 输出 `film_full_scored.mp3` |
 
-> **关键顺序**：改完 `timeline_source.json` 后必须重跑 `make_film_narration.py`。只跑 `make_timeline.py` 会把页面时钟退回编稿时长（例如 330 s），而音轨仍是实际旁白时长。
+> **关键顺序**：C5 批准前只跑 `make_timeline.py` 出无配音网页版，**不发起 TTS**；C5 批准后再跑 `make_film_narration.py`。之后每次改 `timeline_source.json`（旁白/段结构）都必须重跑 `make_film_narration.py`；只跑 `make_timeline.py` 会把页面时钟退回编稿时长（例如 330 s），而音轨仍是实际旁白时长。
 
 ## 4. 数据契约
 
@@ -108,9 +108,9 @@ toolbox/
     "built": "2026-10-17",
     "source": "pre-production/v0.2/pre-production.md",
     "source_note": "beat times and narration text transcribed from the script",
-    "canvas": [1080, 1920],
+    "canvas": [3840, 2160],
     "fps": 30,
-    "safe_x": 120,
+    "safe_x": 192,
     "duration": 330.0,
     "output": "post-production/timeline.json",
     "crumb_nodes": ["整机", "Channel", "DIMM", "Rank", "Chip", "Bank Group", "Bank", "MAT", "Cell"],
@@ -170,14 +170,14 @@ toolbox/
 ```json
 {
   "chapter": "S2c",
-  "canvas": [1080, 1920],
+  "canvas": [3840, 2160],
   "background": "canvas",
   "notes": "coordinates are stage pixels unless marked",
   "beats": [
     {
       "id": "b3_divide",
       "stage": "bank",
-      "preview": "preview/stills/S2c_b3_divide_1080x1920.png",
+      "preview": "preview/stills/S2c_b3_divide_3840x2160.png",
       "images": [
         {"id": "chip", "src": "assets/layers/chip.png", "x": 180, "y": 700, "w": 720, "h": 420, "z": 10}
       ],
@@ -210,9 +210,9 @@ toolbox/
     "built": "2026-10-17",
     "source": "pre-production/v0.2/pre-production.md",
     "source_note": "...; beat times derived from one film-wide TTS render",
-    "canvas": [1080, 1920],
+    "canvas": [3840, 2160],
     "fps": 30,
-    "safe_x": 120,
+    "safe_x": 192,
     "duration": 284.75,
     "end_card": {"t0": 281.35, "t1": 284.75},
     "crumb_nodes": ["..."],
@@ -316,6 +316,8 @@ toolbox/
 - 替换会改变字符数，所以 frame→beat 映射先用字符位置精确匹配，失败后退到按字符质量比例分配。
 
 ## 5. 旁白与时间轴管线
+
+> 本管线在 **C5 无配音网页版批准之后**运行；C5 前只允许 `make_timeline.py` 出编稿时钟。
 
 `make_film_narration.py` 的推荐顺序（每一步缓存，显式 `--force-*` 才重跑）：
 
@@ -439,6 +441,8 @@ post-production/web/
 
 ### 6.2 时钟与播放
 
+- **两阶段时钟**：C5 前读 `make_timeline.py` 的编稿时钟，出无配音网页版；C5 批准后只读 `make_film_narration.py` 的 `timeline.json`。
+- 无配音网页版不接旁白音轨；可静音播放，字幕用占位文本检查版式。
 - `usePlayback`：`performance.now()` + rAF 计算 `now`；循环播放；Space 播放/暂停，←/→ ±1 s，Home 回段首。
 - `?t=SEC`：设置起始时间并暂停，用于定帧评审。
 - `?autoplay=1`：自动播放；浏览器可能禁止无手势有声播放，需按一次 Space。
@@ -455,8 +459,8 @@ post-production/web/
 
 ### 6.4 舞台与内容居中
 
-- 一个固定 1080×1920 舞台，CSS transform 等比缩放到视口；不要用响应式重排改变构图。
-- `PackScene` 每拍测量可见元素（`.stage-panel`、`.stage-image`、`.text-layer > *`）的包围盒，把整拍平移到内容中心（如 y=900），并夹在 `[332, 1410]`。
+- 一个固定舞台（默认 3840×2160 横屏 4K；竖屏 1080×1920），CSS transform 等比缩放到视口；不要用响应式重排改变构图。
+- `PackScene` 每拍测量可见元素（`.stage-panel`、`.stage-image`、`.text-layer > *`）的包围盒，把整拍平移到内容中心（默认横屏 y≈1050），并夹在内容区 `[300, 1800]`；竖屏用 `[332, 1410]`。
 - 同一拍内元素一起移动，避免分步出现时抖动。
 - 跳过 SVG 与非 HTMLElement（没有 `offsetTop/offsetHeight`）；跳过整帧图层（宽度接近画布），否则包围盒永远等于全屏。
 - 文本层与图片层用同一坐标基准；舞台局部坐标要加舞台原点。
@@ -468,7 +472,7 @@ post-production/web/
 - 品牌已经由右上标承担时，面包屑不再加"品牌 / 项目"前缀，只讲位置。
 - 章节卡：不透明底清屏，只留段标题、朱红短线、品牌标；淡出 0.28 s 接回舞台。
 - 片尾卡：清屏后 logo 从 0.58 倍放大到 1.0（约 1.2 s，easeOutCubic）后停住。
-- 字幕：底部 1434–1542，最多两行，英文词高亮。
+- 字幕：默认横屏 1830–2020；竖屏 1434–1542。最多两行，英文词高亮。
 - 安全区参考框只在 `?safe=1` 显示，不参与录屏。
 
 ### 6.6 构建与别名
@@ -567,7 +571,7 @@ console.log(buf.duration);
 
 ```bash
 # 先启动 Chrome（示例）
-chrome --remote-debugging-port=9222 --window-size=1080,1920 about:blank
+chrome --remote-debugging-port=9222 --window-size=3840,2160 about:blank
 
 node scripts/cdp_capture.mjs \
   --url http://127.0.0.1:5180/ \
@@ -575,7 +579,7 @@ node scripts/cdp_capture.mjs \
   --out .tmp/shots --selectors ".stage,.sub-band,.crumb"
 ```
 
-- `Emulation.setDeviceMetricsOverride` 固定 1080×1920。
+- `Emulation.setDeviceMetricsOverride` 固定目标舞台（默认 3840×2160）。
 - 每个时间点 `?t=SEC&record=1` 导航，等字体/资源就绪后截图。
 - 同时输出 `captures.json`，含每个 selector 的 `x/y/w/h` 与视口尺寸。
 - 用截图检查：安全区、卡片、字幕、元素是否越界；用 JSON 检查数值，不靠目测。
@@ -593,16 +597,17 @@ node scripts/cdp_capture.mjs \
 
 ```bash
 ffmpeg -y -i recording.mkv \
-  -vf "scale=1080:1920:flags=lanczos,fps=30" \
-  -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 18 -maxrate 12M -bufsize 24M \
-  -c:a aac -b:a 192k -ar 48000 \
+  -vf "scale=3840:2160:flags=lanczos,fps=30" \
+  -c:v libx264 -profile:v high -pix_fmt yuv420p -crf 17 -maxrate 60M -bufsize 120M \
+  -c:a aac -b:a 256k -ar 48000 \
   -movflags +faststart master.mp4
 ```
 
-- 竖屏：1080×1920 / 30 fps；横屏按 brief。
+- 默认横屏 4K：3840×2160 / 30 fps；竖屏或其它画幅按 brief。
+- 4K 上传码率约 45–60 Mbps（YouTube 4K30 建议 53–68 Mbps）；1080p 竖屏用 10–12 Mbps。
 - 录屏源分辨率必须等于目标；缩放只做兜底，不靠放大补细节。
 - 交付前检查首帧、尾帧、黑帧、静音、章节卡、片尾卡。
-- 封面单独出：竖屏 1080×1920，主体在中部，文字在信息流缩略图下可读。
+- 封面单独出：横屏 3840×2160（16:9）或竖屏 1080×1920；主体在中部，文字在信息流缩略图下可读。
 
 ### 9.1 发布元数据
 

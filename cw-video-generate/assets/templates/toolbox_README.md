@@ -19,16 +19,18 @@
 | `compose_<seg>.py` | 合成预览静帧 | spec JSON | `<seg>/preview/stills/*.png` |
 | `make_cutout.py` | 真实图抠图 | spec JSON + 原图 | 透明 PNG |
 | `make_contact_sheet.py` | 拼评审图 | 图片列表 | `preview/contact_sheet.png` |
-| `make_film_narration.py` | 整片 TTS + 时间轴 + 字幕 | `timeline_source.json` | `post-production/timeline.json`、`subtitles.json` |
+| `make_timeline.py` | 编稿时钟，供无配音网页版（C5） | `timeline_source.json` | 审稿用 timeline |
+| `make_film_narration.py` | 整片 TTS + 时间轴 + 字幕（C5 批准后） | `timeline_source.json` | `post-production/timeline.json`、`subtitles.json` |
 | `make_music_bed.py` | 合成铺底 | `timeline.json` | `post-production/audio/film/music_bed.wav` |
 | `mix_film_music.py` | ducking + 终混 | 旁白 + 铺底 | `film_full_scored.mp3` |
 
 ## 常用命令
 
 ```bat
-python make_film_narration.py --root ..\..\..
+python make_timeline.py --root ..\..\..        REM C5：无配音网页版，不发起 TTS
+python make_film_narration.py --root ..\..\..  REM C5 批准后
 python make_music_bed.py --root ..\..\.. --force
-python mix_film_music.py --root ..\..\..
+python mix_film_music.py --root ..\..\..       REM C6
 ```
 
 ## 数据契约

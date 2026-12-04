@@ -6,11 +6,11 @@
     "source": "pre-production/{{VERSION}}/pre-production.md",
     "source_note": "beat times and narration text are transcribed from the approved script; make_film_narration.py replaces them with the TTS clock",
     "canvas": [
-      1080,
-      1920
+      3840,
+      2160
     ],
     "fps": 30,
-    "safe_x": 120,
+    "safe_x": 192,
     "duration": 60.0,
     "output": "post-production/timeline.json",
     "crumb_nodes": [

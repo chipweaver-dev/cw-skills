@@ -24,7 +24,9 @@ npm install
 npm run dev
 ```
 
-打开 `http://127.0.0.1:5180/`。录屏前设 1080x1920、30 fps，使用 `?record=1` 隐藏控制条。
+打开 `http://127.0.0.1:5180/`。默认 3840x2160（横屏 4K）、30 fps；录屏时使用 `?record=1` 隐藏控制条。
+
+配音前先用编稿时钟出**无配音网页版**（C5），批准后再跑 TTS 并切到真实 `timeline.json`。
 
 ## 评审参数
 
@@ -41,12 +43,13 @@ npm run dev
 ## 生成顺序
 
 ```text
-make_film_narration.py  -> timeline.json + subtitles.json + 旁白
+make_timeline.py        -> 编稿时钟（无配音网页版，C5 用；不发起 TTS）
+make_film_narration.py  -> timeline.json + subtitles.json + 旁白（C5 批准后）
 make_music_bed.py       -> music_bed.wav
-mix_film_music.py       -> film_full_scored.mp3
+mix_film_music.py       -> film_full_scored.mp3（C6 审批）
 ```
 
-只跑 `make_timeline.py` 会退回编稿时钟；改完文稿必须重跑 `make_film_narration.py`。
+C5 批准前只跑 `make_timeline.py`；批准后再跑 `make_film_narration.py`。之后改完文稿必须重跑 `make_film_narration.py`，只跑 `make_timeline.py` 会退回编稿时钟。
 
 ## 交付前
 

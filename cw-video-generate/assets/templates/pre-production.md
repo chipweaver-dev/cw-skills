@@ -6,6 +6,19 @@
 - 播出时钟：由 `production/{{VERSION}}/toolbox/make_film_narration.py` 生成，本文只写编稿时长
 - 事实表：`pre-production/{{VERSION}}/research/facts.json`
 
+## 审批与填写顺序
+
+默认逐门停等；只有用户明确说"自动审批"才连续填写。每到一个门，agent 新建空白 `review.md` 交给用户，不代填、不预勾 `Approved`。
+
+| 门 | 填写内容 | 状态 |
+|---|---|---|
+| C1 | 立项摘要、Proposal、受众、平台/画幅、时间预算、Segment Brief、Outline | Pending |
+| C2 | research 事实表、每段 Script | Pending |
+| C3 | Storyboard、Style Guide、Asset List、全局视觉规范 | Pending |
+
+- **C2 批准前**：Storyboard、Style Guide、Asset List 以及全局视觉规范保持空占位，不写内容。
+- **C1/C2/C3 批准记录**在用户填写的 `review.md`；agent 的响应记录在 `review_log.md`。
+
 ## 0. 立项摘要
 
 | 字段 | 内容 |
@@ -14,7 +27,7 @@
 | 目标受众 |  |
 | 先修知识 |  |
 | 平台 / 画幅 |  |
-| 分辨率 / 帧率 | 1080x1920 / 30 fps |
+| 分辨率 / 帧率 | 3840x2160 / 30 fps（默认横屏 4K） |
 | 总时长 / 区间 |  |
 | 风格 playbook | minimalist-diagram |
 | 是否有音乐 |  |
@@ -53,6 +66,8 @@
 
 ### Storyboard
 
+> C3 内容：在 C2（script）批准前保持为空。
+
 | 拍 | 画面主体 | 构图 | 进入顺序 | 运动 | 转场 | 停留 s |
 |---|---|---|---|---|---|---|
 | s1b1 |  |  |  |  |  |  |
@@ -61,12 +76,16 @@
 
 ### Style Guide
 
+> C3 内容：在 C2（script）批准前保持为空。
+
 - 本段色板/字号偏离全片的地方：
 - 本段卡片母版：
 - 本段特殊动效：
 - 本段安全区注意：
 
 ### Asset List
+
+> C3 内容：在 C2（script）批准前保持为空。
 
 | ID | 类型 | 描述 | 用于拍 | 来源/作者 | 许可 | 处理方式 | 状态 |
 |---|---|---|---|---|---|---|---|
@@ -95,8 +114,8 @@
 ### 3. 平台与画幅
 
 - 平台：
-- 画幅 / 分辨率 / 帧率：
-- 安全区（顶部 UI / 内容区 / 字幕带 / 底部 UI / 右栏）：
+- 画幅 / 分辨率 / 帧率：默认 3840x2160 / 30 fps（横屏 16:9）
+- 安全区：默认横屏（顶部 UI / 内容区 / 字幕带 1830–2020 / 底部 UI / 横向 192）；竖屏另写右栏互动区
 - 时长限制：
 
 ### 4. 技术栈与工作流
@@ -124,6 +143,8 @@
 - 禁止：
 
 ### 7. 视觉规范
+
+> C3 内容：在 C2（script）批准前保持为空。
 
 #### 7.1 色板
 
@@ -162,11 +183,11 @@
 
 #### 7.5 顶部覆盖层
 
-| 元素 | y | 说明 |
+| 元素 | y（横屏 4K） | 说明 |
 |---|---|---|
-| 面包屑 | 176 |  |
-| 关键词徽标 | 232 |  |
-| 品牌标 | 228 |  |
+| 面包屑 | 150 |  |
+| 关键词徽标 | 205 |  |
+| 品牌标 | 180 |  |
 
 #### 7.6 图像处理
 
@@ -243,8 +264,16 @@
 
 ### 14. Gate 映射
 
+> 状态由用户填写的 `review.md` 决定；agent 不预勾 `Approved`。
+
 | Gate | 审核对象 | 状态 | 日期 |
 |---|---|---|---|
+| C1 | Brief & Outline | Pending |  |
+| C2 | Script + 事实表 | Pending |  |
+| C3 | Storyboard / Style Guide / Asset List | Pending |  |
 | G1 | Pre-production | Pending |  |
+| C4 | 样张风格预览 | Pending |  |
+| C5 | 无配音网页版 | Pending |  |
+| C6 | 声画与混音 | Pending |  |
 | G2 | Production | Pending |  |
 | G3 | Post-production | Pending |  |

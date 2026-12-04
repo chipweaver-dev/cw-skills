@@ -7,7 +7,7 @@
  *
  *   1. Chrome is already running with --remote-debugging-port=9222.
  *   2. For each time: navigate, wait for fonts/images, measure selectors,
- *      capture a 1080x1920 PNG.
+ *      capture a 3840x2160 PNG (landscape 4K default).
  *
  * Usage:
  *   node cdp_capture.mjs --url http://127.0.0.1:5180/ \
@@ -26,8 +26,8 @@ function usage() {
   --prefix NAME         file prefix (default shot)
   --selectors LIST      CSS selectors measured and reported
   --port N              CDP port (default 9222)
-  --width N             viewport width (default 1080)
-  --height N            viewport height (default 1920)
+  --width N             viewport width (default 3840)
+  --height N            viewport height (default 2160)
   --device-scale N      device scale factor (default 1)
   --wait MS             settle time after load (default 700)
   --timeout MS          navigation/load timeout (default 20000)
@@ -37,7 +37,7 @@ function usage() {
 
 Start Chrome separately, for example:
   chrome --remote-debugging-port=9222 --user-data-dir=/tmp/cdp-profile \\
-         --window-size=1080,1920 about:blank
+         --window-size=3840,2160 about:blank
 `);
 }
 
@@ -48,8 +48,8 @@ function parseArgs(argv) {
     prefix: "shot",
     selectors: ".stage",
     port: 9222,
-    width: 1080,
-    height: 1920,
+    width: 3840,
+    height: 2160,
     deviceScale: 1,
     wait: 700,
     timeout: 20000,
